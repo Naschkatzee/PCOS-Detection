@@ -1,0 +1,2 @@
+[2026-08-27 20:28:59] Experiment created.
+[2026-08-27 20:28:59] Experiment failed: UnboundLocalError: cannot access local variable 'parameter_counts' where it is not associated with a value

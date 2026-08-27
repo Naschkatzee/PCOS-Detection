@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "started_at": "2026-08-27T20:28:59",
+  "finished_at": "2026-08-27T20:28:59",
+  "duration_seconds": 0.010032,
+  "error": "UnboundLocalError: cannot access local variable 'parameter_counts' where it is not associated with a value"
+}

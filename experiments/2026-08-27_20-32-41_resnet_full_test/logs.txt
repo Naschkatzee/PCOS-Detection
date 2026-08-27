@@ -1,0 +1,7 @@
+[2026-08-27 20:32:41] Experiment created.
+[2026-08-27 20:32:42] Training started.
+[2026-08-27 20:32:46] Epoch 1: train_loss=1.0951, train_accuracy=0.3333, train_macro_f1=0.3029, validation_loss=1.0931, validation_accuracy=0.4524, validation_macro_f1=0.2476
+[2026-08-27 20:32:46] Saved best checkpoint at epoch 1; validation macro F1=0.2476
+[2026-08-27 20:32:46] Training completed. Best validation macro F1: 0.2476
+[2026-08-27 20:32:46] Experiment completed in 5.1 seconds.
+[2026-08-27 20:32:47] Generated loss, accuracy, and macro-F1 curves.

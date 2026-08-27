@@ -4,4 +4,4 @@ checkpoints/
 reports/
 dataset/
 *.pth
-*.ptgit 
+*.ptgit *.pt

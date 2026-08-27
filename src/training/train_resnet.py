@@ -2,6 +2,21 @@
 Run with:
 
 python -m src.training.train_resnet --epochs 2 --experiment-name resnet50_experiment_manager_test
+
+smoke test:
+python -m src.training.run_resnet_experiment --epochs 1 --experiment-name resnet_all_test --freeze-mode all
+python -m src.training.run_resnet_experiment --epochs 1 --experiment-name resnet_partial_test --freeze-mode partial --learning-rate 1e-4
+python -m src.training.run_resnet_experiment --epochs 1 --experiment-name resnet_full_test --freeze-mode none --learning-rate 1e-5
+
+python -m src.training.run_resnet_experiment --epochs 15 --experiment-name resnet_frozen_15ep --freeze-mode all --learning-rate 1e-3
+python -m src.training.run_resnet_experiment --epochs 15 --experiment-name resnet_partial_15ep --freeze-mode partial --learning-rate 1e-4
+python -m src.training.run_resnet_experiment --epochs 15 --experiment-name resnet_full_15ep --freeze-mode none --learning-rate 1e-5
+
+python -m src.experiments.build_index
+
+Three transfer-learning strategies were implemented for ResNet-50: fixed feature extraction, 
+partial fine-tuning of the final residual stage, and full-network fine-tuning. 
+All strategies use identical data splits and preprocessing; only the number of trainable backbone parameters and learning rate differ.
 """
 
 from __future__ import annotations
@@ -21,6 +36,11 @@ from tqdm import tqdm
 from src.data.dataloaders import create_dataloaders
 from src.experiments import Experiment
 from src.models.resnet import create_resnet50_classifier
+
+from src.models.resnet import (
+    count_parameters,
+    create_resnet50_classifier,
+)
 
 
 def set_seed(seed: int) -> None:
@@ -149,11 +169,25 @@ def train_experiment(
             f"GPU: {torch.cuda.get_device_name(0)}"
         )
 
+    model = create_resnet50_classifier(
+            number_of_classes=3,
+            freeze_mode=arguments.freeze_mode,
+            dropout=arguments.dropout,
+        ).to(device)
+
+    parameter_counts = count_parameters(model)
+
+    print(
+        f"Trainable parameters: "
+        f"{parameter_counts['trainable']:,} / "
+        f"{parameter_counts['total']:,}"
+    )
+
     config = {
         "experiment_name": arguments.experiment_name,
         "model": "resnet50",
         "pretrained": True,
-        "freeze_backbone": True,
+        "freeze_mode": arguments.freeze_mode,
         "dataset_root": str(
             arguments.dataset_root
         ),
@@ -169,6 +203,9 @@ def train_experiment(
         "dropout": arguments.dropout,
         "seed": arguments.seed,
         "device": str(device),
+        "total_parameters": parameter_counts["total"],
+        "trainable_parameters": parameter_counts["trainable"],
+        "frozen_parameters": parameter_counts["frozen"],
     }
 
     experiment.save_config(config)
@@ -181,12 +218,6 @@ def train_experiment(
         batch_size=arguments.batch_size,
         num_workers=arguments.num_workers,
     )
-
-    model = create_resnet50_classifier(
-        number_of_classes=3,
-        freeze_backbone=True,
-        dropout=arguments.dropout,
-    ).to(device)
 
     criterion = nn.CrossEntropyLoss()
 
@@ -433,6 +464,18 @@ def parse_args() -> argparse.Namespace:
         type=int,
         default=42,
     )
+    parser.add_argument(
+        "--freeze-mode",
+        choices=["all", "partial", "none"],
+        default="all",
+        help=(
+            "Which parts of ResNet-50 to fine-tune: "
+            "'all' = only classifier head, "
+            "'partial' = layer4 + classifier, "
+            "'none' = full fine-tuning."
+        ),
+    )
+
 
     return parser.parse_args()
 

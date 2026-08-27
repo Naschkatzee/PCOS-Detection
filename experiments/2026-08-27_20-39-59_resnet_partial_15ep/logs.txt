@@ -1,0 +1,26 @@
+[2026-08-27 20:39:59] Experiment created.
+[2026-08-27 20:40:00] Training started.
+[2026-08-27 20:40:05] Epoch 1: train_loss=0.9838, train_accuracy=0.4601, train_macro_f1=0.3111, validation_loss=0.9752, validation_accuracy=0.5238, validation_macro_f1=0.3927
+[2026-08-27 20:40:05] Saved best checkpoint at epoch 1; validation macro F1=0.3927
+[2026-08-27 20:40:09] Epoch 2: train_loss=0.7800, train_accuracy=0.6385, train_macro_f1=0.6219, validation_loss=0.8191, validation_accuracy=0.6190, validation_macro_f1=0.5656
+[2026-08-27 20:40:09] Saved best checkpoint at epoch 2; validation macro F1=0.5656
+[2026-08-27 20:40:12] Epoch 3: train_loss=0.5987, train_accuracy=0.7840, train_macro_f1=0.8086, validation_loss=0.7192, validation_accuracy=0.7619, validation_macro_f1=0.7333
+[2026-08-27 20:40:13] Saved best checkpoint at epoch 3; validation macro F1=0.7333
+[2026-08-27 20:40:16] Epoch 4: train_loss=0.4408, train_accuracy=0.8592, train_macro_f1=0.8698, validation_loss=0.6762, validation_accuracy=0.7143, validation_macro_f1=0.7008
+[2026-08-27 20:40:20] Epoch 5: train_loss=0.3056, train_accuracy=0.8779, train_macro_f1=0.8840, validation_loss=0.8415, validation_accuracy=0.7857, validation_macro_f1=0.7505
+[2026-08-27 20:40:20] Saved best checkpoint at epoch 5; validation macro F1=0.7505
+[2026-08-27 20:40:24] Epoch 6: train_loss=0.2528, train_accuracy=0.9108, train_macro_f1=0.9132, validation_loss=0.6380, validation_accuracy=0.8095, validation_macro_f1=0.7682
+[2026-08-27 20:40:24] Saved best checkpoint at epoch 6; validation macro F1=0.7682
+[2026-08-27 20:40:28] Epoch 7: train_loss=0.2215, train_accuracy=0.9202, train_macro_f1=0.9254, validation_loss=0.6795, validation_accuracy=0.7381, validation_macro_f1=0.7201
+[2026-08-27 20:40:31] Epoch 8: train_loss=0.1569, train_accuracy=0.9437, train_macro_f1=0.9395, validation_loss=0.6798, validation_accuracy=0.7857, validation_macro_f1=0.7371
+[2026-08-27 20:40:35] Epoch 9: train_loss=0.3015, train_accuracy=0.8920, train_macro_f1=0.9071, validation_loss=0.7216, validation_accuracy=0.7857, validation_macro_f1=0.7371
+[2026-08-27 20:40:38] Epoch 10: train_loss=0.1345, train_accuracy=0.9718, train_macro_f1=0.9743, validation_loss=0.9031, validation_accuracy=0.7857, validation_macro_f1=0.7411
+[2026-08-27 20:40:42] Epoch 11: train_loss=0.1716, train_accuracy=0.9624, train_macro_f1=0.9667, validation_loss=0.7359, validation_accuracy=0.7857, validation_macro_f1=0.7226
+[2026-08-27 20:40:46] Epoch 12: train_loss=0.1591, train_accuracy=0.9531, train_macro_f1=0.9551, validation_loss=0.6000, validation_accuracy=0.8333, validation_macro_f1=0.7741
+[2026-08-27 20:40:46] Saved best checkpoint at epoch 12; validation macro F1=0.7741
+[2026-08-27 20:40:49] Epoch 13: train_loss=0.0863, train_accuracy=0.9718, train_macro_f1=0.9781, validation_loss=0.6722, validation_accuracy=0.7857, validation_macro_f1=0.7402
+[2026-08-27 20:40:53] Epoch 14: train_loss=0.1087, train_accuracy=0.9577, train_macro_f1=0.9631, validation_loss=0.7651, validation_accuracy=0.7857, validation_macro_f1=0.7390
+[2026-08-27 20:40:56] Epoch 15: train_loss=0.0742, train_accuracy=0.9906, train_macro_f1=0.9927, validation_loss=0.7067, validation_accuracy=0.7857, validation_macro_f1=0.7390
+[2026-08-27 20:40:56] Training completed. Best validation macro F1: 0.7741
+[2026-08-27 20:40:56] Experiment completed in 56.9 seconds.
+[2026-08-27 20:40:58] Generated loss, accuracy, and macro-F1 curves.

@@ -66,6 +66,17 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("experiments"),
     )
+    parser.add_argument(
+    "--freeze-mode",
+    choices=["all", "partial", "none"],
+    default="all",
+    help=(
+        "Which parts of ResNet-50 to fine-tune: "
+        "'all' = only classifier head, "
+        "'partial' = layer4 + classifier, "
+        "'none' = full fine-tuning."
+    ),
+)
 
     parser.add_argument("--epochs", type=int, default=15)
     parser.add_argument("--batch-size", type=int, default=8)

@@ -50,9 +50,33 @@ def read_experiment(
         {},
     )
 
+    history_path = experiment_dir / "history.json"
+
+    best_epoch = None
+    best_validation_metrics = {}
+
+    if history_path.exists():
+        with history_path.open("r", encoding="utf-8") as file:
+            history = json.load(file)
+
+        if history:
+            best_entry = max(
+                history,
+                key=lambda entry: entry["validation"]["macro_f1"],
+            )
+
+            best_epoch = best_entry["epoch"]
+            best_validation_metrics = best_entry["validation"]
+
+
     validation_metrics = metrics.get(
         "checkpoint_validation_metrics",
-        {},
+        best_validation_metrics,
+    )
+
+    checkpoint_epoch = metrics.get(
+        "checkpoint_epoch",
+        best_epoch,
     )
 
     return {
@@ -66,8 +90,9 @@ def read_experiment(
             "model",
             "unknown",
         ),
-        "freeze_backbone": config.get(
-            "freeze_backbone",
+        "freeze_mode": config.get(
+            "freeze_mode",
+            "all" if config.get("freeze_backbone") is True else None,
         ),
         "epochs": config.get(
             "epochs",
@@ -93,9 +118,7 @@ def read_experiment(
         "device": config.get(
             "device",
         ),
-        "checkpoint_epoch": metrics.get(
-            "checkpoint_epoch",
-        ),
+        "checkpoint_epoch": checkpoint_epoch,
         "validation_accuracy": validation_metrics.get(
             "accuracy",
         ),
@@ -128,6 +151,12 @@ def read_experiment(
         ),
         "duration_seconds": status.get(
             "duration_seconds",
+        ),
+        "trainable_parameters": config.get(
+            "trainable_parameters",
+        ),
+        "total_parameters": config.get(
+            "total_parameters",
         ),
     }
 
@@ -182,7 +211,7 @@ def create_readable_summary(index: pd.DataFrame) -> pd.DataFrame:
         "experiment",
         "status",
         "model",
-        "freeze_backbone",
+        "freeze_mode",
         "epochs",
         "checkpoint_epoch",
         "validation_macro_f1",
@@ -204,7 +233,7 @@ def create_readable_summary(index: pd.DataFrame) -> pd.DataFrame:
         "experiment": "Experiment",
         "status": "Status",
         "model": "Model",
-        "freeze_backbone": "Frozen",
+        "freeze_mode": "Fine-tuning",
         "epochs": "Epochs",
         "checkpoint_epoch": "Best epoch",
         "validation_macro_f1": "Validation macro F1",
