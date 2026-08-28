@@ -4,4 +4,6 @@ checkpoints/
 reports/
 dataset/
 *.pth
-*.ptgit *.pt
+*.ptgit 
+*.pt
+-remote origin
