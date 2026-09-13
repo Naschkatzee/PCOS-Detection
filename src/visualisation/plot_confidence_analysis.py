@@ -4,6 +4,9 @@ Create confidence-analysis figures for an evaluated experiment.
 Example:
     python -m src.visualisation.plot_confidence_analysis ^
         --experiment-dir "experiments/2026-08-02_17-45-58_resnet50_frozen_baseline"
+
+    python -m src.visualisation.plot_confidence_analysis ^
+    --experiment-dir "experiments/2026-09-12_15-39-11_dinov2_linear_probe_15ep"
 """
 
 from __future__ import annotations

@@ -1,0 +1,6 @@
+[2026-09-12 15:20:49] Experiment created.
+[2026-09-12 15:20:51] DINOv2 training started.
+[2026-09-12 15:20:53] Epoch 1: train_loss=1.3973, train_accuracy=0.4225, train_macro_f1=0.3659, validation_loss=0.8816, validation_accuracy=0.4762, validation_macro_f1=0.4572
+[2026-09-12 15:20:54] Saved best checkpoint at epoch 1; validation macro F1=0.4572
+[2026-09-12 15:20:54] DINOv2 training completed. Best validation macro F1: 0.4572
+[2026-09-12 15:20:54] Experiment completed in 4.4 seconds.

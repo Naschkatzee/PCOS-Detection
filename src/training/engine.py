@@ -1,6 +1,11 @@
-'''
+"""
 python -c "from src.training.engine import run_epoch; print('Shared training engine imported successfully.')"
-'''
+
+one batch smoke test for the training engine:
+python -c "import torch; from torch import nn; from src.data.dataloaders import create_dataloaders; from src.models.dinov2 import create_dinov2_classifier; from src.training.engine import run_epoch; train_loader, _, _ = create_dataloaders(batch_size=8, transform_name='dinov2'); model = create_dinov2_classifier().to('cuda'); optimizer = torch.optim.AdamW((p for p in model.parameters() if p.requires_grad), lr=1e-3); loss_fn = nn.CrossEntropyLoss(); scaler = torch.amp.GradScaler('cuda'); metrics = run_epoch(model, train_loader, loss_fn, torch.device('cuda'), optimizer=optimizer, scaler=scaler); print(metrics)"
+"""
+
+
 
 from __future__ import annotations
 

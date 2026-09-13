@@ -1,0 +1,10 @@
+{
+  "number_of_predictions": 42,
+  "number_correct": 25,
+  "number_incorrect": 17,
+  "mean_confidence_all": 0.6221952459641865,
+  "mean_confidence_correct": 0.6628933787345886,
+  "mean_confidence_incorrect": 0.5623450507135952,
+  "high_confidence_errors_80_percent": 0,
+  "high_confidence_errors_90_percent": 0
+}

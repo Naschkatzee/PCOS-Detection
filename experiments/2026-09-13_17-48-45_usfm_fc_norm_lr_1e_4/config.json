@@ -1,0 +1,19 @@
+{
+  "experiment_name": "usfm_fc_norm_lr_1e_4",
+  "model": "usfm",
+  "pretrained": true,
+  "freeze_mode": "all",
+  "transform_name": "usfm",
+  "dataset_root": "dataset\\raw\\ovarian_ultrasound",
+  "splits_root": "dataset\\splits",
+  "epochs": 15,
+  "batch_size": 8,
+  "image_size": 224,
+  "num_workers": 0,
+  "learning_rate": 0.0001,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "device": "cuda",
+  "total_parameters": 85764291,
+  "trainable_parameters": 3843
+}

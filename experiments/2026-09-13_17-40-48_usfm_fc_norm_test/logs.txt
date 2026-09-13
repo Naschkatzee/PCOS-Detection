@@ -1,0 +1,4 @@
+[2026-09-13 17:40:48] Experiment created.
+[2026-09-13 17:40:51] USFM training started.
+[2026-09-13 17:40:55] USFM training completed. Best validation macro F1: 0.4482
+[2026-09-13 17:40:55] Experiment completed in 7.0 seconds.

@@ -1,0 +1,21 @@
+{
+  "experiment_name": "dinov2_lr_5e-4",
+  "model": "dinov2",
+  "model_name": "facebook/dinov2-small",
+  "pretrained": true,
+  "freeze_mode": "all",
+  "transform_name": "dinov2",
+  "dataset_root": "dataset\\raw\\ovarian_ultrasound",
+  "splits_root": "dataset\\splits",
+  "epochs": 15,
+  "batch_size": 8,
+  "image_size": 224,
+  "num_workers": 0,
+  "learning_rate": 0.0005,
+  "weight_decay": 0.0001,
+  "dropout": 0.2,
+  "seed": 42,
+  "device": "cuda",
+  "total_parameters": 22057731,
+  "trainable_parameters": 1155
+}

@@ -5,6 +5,8 @@ It uses the OvarianUltrasoundDataset and the transforms defined in transforms.py
 python -c "from src.data.dataloaders import create_dataloaders; train_loader, val_loader, test_loader = create_dataloaders(); batch = next(iter(train_loader)); print(batch['image'].shape); print(batch['label'].shape); print(batch['label_name']); print(len(train_loader.dataset), len(val_loader.dataset), len(test_loader.dataset))"
 
 python -c "from src.data.dataloaders import create_dataloaders; train_loader, val_loader, test_loader = create_dataloaders(transform_name='dinov2'); batch = next(iter(train_loader)); print(batch['image'].shape); print(batch['label'].shape); print(len(train_loader.dataset), len(val_loader.dataset), len(test_loader.dataset))"
+
+python -c "from src.data.dataloaders import create_dataloaders; train_loader, val_loader, test_loader = create_dataloaders(transform_name='usfm'); batch = next(iter(train_loader)); print(batch['image'].shape); print(batch['label'].shape); print(len(train_loader.dataset), len(val_loader.dataset), len(test_loader.dataset))"
 '''
 
 from __future__ import annotations
@@ -28,6 +30,10 @@ from src.data.transforms import (
 from src.data.dinov2_transforms import (
     create_dinov2_evaluation_transforms,
     create_dinov2_train_transforms,
+)
+from src.data.usfm_transforms import (
+    create_usfm_evaluation_transforms,
+    create_usfm_train_transforms,
 )
 
 def create_dataloaders(
@@ -63,6 +69,15 @@ def create_dataloaders(
               image_size
               )
               )
+    elif transform_name == "usfm":
+        train_transform = create_usfm_train_transforms(
+            image_size
+            )
+        evaluation_transform = (
+            create_usfm_evaluation_transforms(
+                image_size
+                )
+            )
     else:
         raise ValueError(
         "transform_name must be either "

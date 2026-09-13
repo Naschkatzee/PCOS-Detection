@@ -17,6 +17,9 @@ python -m src.experiments.build_index
 Three transfer-learning strategies were implemented for ResNet-50: fixed feature extraction, 
 partial fine-tuning of the final residual stage, and full-network fine-tuning. 
 All strategies use identical data splits and preprocessing; only the number of trainable backbone parameters and learning rate differ.
+
+
+python -m src.training.run_resnet_experiment --epochs 1 --experiment-name shared_engine_resnet_test --freeze-mode all
 """
 
 from __future__ import annotations
@@ -36,12 +39,12 @@ from tqdm import tqdm
 from src.data.dataloaders import create_dataloaders
 from src.experiments import Experiment
 from src.models.resnet import create_resnet50_classifier
-
 from src.models.resnet import (
     count_parameters,
     create_resnet50_classifier,
 )
 
+from src.training.engine import run_epoch
 
 def set_seed(seed: int) -> None:
     """Configure reproducible random seeds."""
@@ -51,102 +54,6 @@ def set_seed(seed: int) -> None:
 
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-
-
-def run_epoch(
-    model: nn.Module,
-    data_loader: torch.utils.data.DataLoader,
-    criterion: nn.Module,
-    device: torch.device,
-    optimizer: torch.optim.Optimizer | None = None,
-    scaler: torch.amp.GradScaler | None = None,
-) -> dict[str, float]:
-    """Run one training or validation epoch."""
-    is_training = optimizer is not None
-
-    if is_training:
-        model.train()
-    else:
-        model.eval()
-
-    total_loss = 0.0
-    total_correct = 0
-    total_samples = 0
-
-    all_targets: list[int] = []
-    all_predictions: list[int] = []
-
-    progress = tqdm(
-        data_loader,
-        desc="Train" if is_training else "Validation",
-        leave=False,
-    )
-
-    for batch in progress:
-        images = batch["image"].to(
-            device,
-            non_blocking=True,
-        )
-        targets = batch["label"].to(
-            device,
-            non_blocking=True,
-        )
-
-        if is_training:
-            optimizer.zero_grad(set_to_none=True)
-
-        with torch.set_grad_enabled(is_training):
-            with torch.autocast(
-                device_type=device.type,
-                dtype=torch.float16,
-                enabled=device.type == "cuda",
-            ):
-                logits = model(images)
-                loss = criterion(logits, targets)
-
-            if is_training:
-                if scaler is not None and scaler.is_enabled():
-                    scaler.scale(loss).backward()
-                    scaler.step(optimizer)
-                    scaler.update()
-                else:
-                    loss.backward()
-                    optimizer.step()
-
-        predictions = logits.argmax(dim=1)
-
-        current_batch_size = targets.size(0)
-
-        total_loss += loss.item() * current_batch_size
-        total_correct += (predictions == targets).sum().item()
-        total_samples += current_batch_size
-
-        all_targets.extend(
-            targets.detach().cpu().tolist()
-        )
-        all_predictions.extend(
-            predictions.detach().cpu().tolist()
-        )
-
-        progress.set_postfix(
-            loss=f"{loss.item():.4f}"
-        )
-
-    if total_samples == 0:
-        raise RuntimeError(
-            "The DataLoader produced no samples."
-        )
-
-    return {
-        "loss": total_loss / total_samples,
-        "accuracy": total_correct / total_samples,
-        "macro_f1": f1_score(
-            all_targets,
-            all_predictions,
-            average="macro",
-            zero_division=0,
-        ),
-    }
 
 
 def train_experiment(
@@ -257,8 +164,8 @@ def train_experiment(
 
         train_metrics = run_epoch(
             model=model,
-            data_loader=train_loader,
-            criterion=criterion,
+            dataloader=train_loader,
+            loss_function=criterion,
             device=device,
             optimizer=optimizer,
             scaler=scaler,
@@ -266,8 +173,8 @@ def train_experiment(
 
         validation_metrics = run_epoch(
             model=model,
-            data_loader=validation_loader,
-            criterion=criterion,
+            dataloader=validation_loader,
+            loss_function=criterion,
             device=device,
         )
 

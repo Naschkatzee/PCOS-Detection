@@ -1,0 +1,7 @@
+{
+  "status": "failed",
+  "started_at": "2026-09-12T14:57:12",
+  "finished_at": "2026-09-12T14:57:13",
+  "duration_seconds": 1.163308,
+  "error": "TypeError: run_epoch() got an unexpected keyword argument 'data_loader'"
+}

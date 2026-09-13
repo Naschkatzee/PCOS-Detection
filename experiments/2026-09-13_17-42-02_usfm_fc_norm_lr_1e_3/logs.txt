@@ -1,0 +1,9 @@
+[2026-09-13 17:42:02] Experiment created.
+[2026-09-13 17:42:05] USFM training started.
+[2026-09-13 17:43:19] USFM training completed. Best validation macro F1: 0.6781
+[2026-09-13 17:43:19] Experiment completed in 77.1 seconds.
+[2026-09-13 17:58:34] Generated loss, accuracy, and macro-F1 curves.
+[2026-09-13 20:44:16] Generated one-vs-rest ROC curves.
+[2026-09-13 20:44:28] Generated one-vs-rest precision-recall curves.
+[2026-09-13 20:44:39] Generated confidence analysis figures.
+[2026-09-13 20:44:53] Generated correct and incorrect prediction galleries.

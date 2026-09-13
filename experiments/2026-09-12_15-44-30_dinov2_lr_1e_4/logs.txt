@@ -1,0 +1,25 @@
+[2026-09-12 15:44:30] Experiment created.
+[2026-09-12 15:44:31] DINOv2 training started.
+[2026-09-12 15:44:34] Epoch 1: train_loss=1.5656, train_accuracy=0.4272, train_macro_f1=0.2991, validation_loss=1.0788, validation_accuracy=0.4048, validation_macro_f1=0.3367
+[2026-09-12 15:44:34] Saved best checkpoint at epoch 1; validation macro F1=0.3367
+[2026-09-12 15:44:36] Epoch 2: train_loss=1.1991, train_accuracy=0.4930, train_macro_f1=0.3730, validation_loss=1.0956, validation_accuracy=0.3810, validation_macro_f1=0.2736
+[2026-09-12 15:44:39] Epoch 3: train_loss=1.2195, train_accuracy=0.4085, train_macro_f1=0.3099, validation_loss=1.0200, validation_accuracy=0.5000, validation_macro_f1=0.3555
+[2026-09-12 15:44:39] Saved best checkpoint at epoch 3; validation macro F1=0.3555
+[2026-09-12 15:44:41] Epoch 4: train_loss=1.0669, train_accuracy=0.4601, train_macro_f1=0.4203, validation_loss=0.9930, validation_accuracy=0.5000, validation_macro_f1=0.4349
+[2026-09-12 15:44:41] Saved best checkpoint at epoch 4; validation macro F1=0.4349
+[2026-09-12 15:44:43] Epoch 5: train_loss=1.0151, train_accuracy=0.4930, train_macro_f1=0.3878, validation_loss=0.9704, validation_accuracy=0.5000, validation_macro_f1=0.4349
+[2026-09-12 15:44:45] Epoch 6: train_loss=1.0232, train_accuracy=0.5164, train_macro_f1=0.4319, validation_loss=0.9337, validation_accuracy=0.4524, validation_macro_f1=0.4047
+[2026-09-12 15:44:47] Epoch 7: train_loss=0.9529, train_accuracy=0.5681, train_macro_f1=0.5453, validation_loss=0.9076, validation_accuracy=0.4524, validation_macro_f1=0.4074
+[2026-09-12 15:44:50] Epoch 8: train_loss=0.9043, train_accuracy=0.5728, train_macro_f1=0.5595, validation_loss=0.8859, validation_accuracy=0.5238, validation_macro_f1=0.5038
+[2026-09-12 15:44:50] Saved best checkpoint at epoch 8; validation macro F1=0.5038
+[2026-09-12 15:44:52] Epoch 9: train_loss=0.8535, train_accuracy=0.6009, train_macro_f1=0.6075, validation_loss=0.8748, validation_accuracy=0.5000, validation_macro_f1=0.4988
+[2026-09-12 15:44:54] Epoch 10: train_loss=0.9529, train_accuracy=0.5117, train_macro_f1=0.5042, validation_loss=0.8566, validation_accuracy=0.5000, validation_macro_f1=0.4894
+[2026-09-12 15:44:56] Epoch 11: train_loss=0.8135, train_accuracy=0.6056, train_macro_f1=0.6060, validation_loss=0.8441, validation_accuracy=0.5476, validation_macro_f1=0.5774
+[2026-09-12 15:44:56] Saved best checkpoint at epoch 11; validation macro F1=0.5774
+[2026-09-12 15:44:58] Epoch 12: train_loss=0.7950, train_accuracy=0.5962, train_macro_f1=0.5996, validation_loss=0.8305, validation_accuracy=0.5476, validation_macro_f1=0.5634
+[2026-09-12 15:45:01] Epoch 13: train_loss=0.8320, train_accuracy=0.6056, train_macro_f1=0.6196, validation_loss=0.8066, validation_accuracy=0.5476, validation_macro_f1=0.5774
+[2026-09-12 15:45:03] Epoch 14: train_loss=0.7413, train_accuracy=0.6714, train_macro_f1=0.6868, validation_loss=0.7926, validation_accuracy=0.6190, validation_macro_f1=0.6263
+[2026-09-12 15:45:03] Saved best checkpoint at epoch 14; validation macro F1=0.6263
+[2026-09-12 15:45:05] Epoch 15: train_loss=0.7798, train_accuracy=0.6385, train_macro_f1=0.6565, validation_loss=0.7822, validation_accuracy=0.5714, validation_macro_f1=0.5851
+[2026-09-12 15:45:05] DINOv2 training completed. Best validation macro F1: 0.6263
+[2026-09-12 15:45:05] Experiment completed in 35.5 seconds.
