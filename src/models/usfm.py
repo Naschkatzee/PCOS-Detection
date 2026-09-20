@@ -22,6 +22,10 @@ USFM can take 2 ultrasound images and return 3 class scores, exactly like ResNet
 Before doing any training, need to preprocess the ultrasound images to match the input size of USFM (224x224) and normalize them 
 using the same mean and std used during USFM pretraining. This ensures that the features extracted by the pretrained backbone are 
 meaningful for our classification task.
+
+python -m src.training.train_usfm ^
+    --epochs 1 ^
+    --experiment-name usfm_fc_norm_test
 """
 
 
