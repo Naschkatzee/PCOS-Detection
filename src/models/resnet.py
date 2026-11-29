@@ -6,10 +6,10 @@ TorchVision’s current API uses ResNet50_Weights.DEFAULT for the recommended pr
 The frozen-backbone mode corresponds to using the pretrained network as a fixed feature extractor
 
 
-python -c "import torch; from src.models.resnet import create_resnet50_classifier, count_parameters; model = create_resnet50_classifier(); x = torch.randn(2, 3, 224, 224); output = model(x); print(output.shape); print(count_parameters(model))"
+python -c "import torch; from src.models.resnet import create_resnet50_classifier; from src.training.utils import count_parameters; model = create_resnet50_classifier(); x = torch.randn(2, 3, 224, 224); output = model(x); print(output.shape); print(count_parameters(model))"
 
 to test the 3 freeze modes, run the following command in the terminal:
-python -c "from src.models.resnet import create_resnet50_classifier, count_parameters; [print(mode, count_parameters(create_resnet50_classifier(freeze_mode=mode))) for mode in ['all','partial','none']]"
+python -c "from src.models.resnet import create_resnet50_classifier; from src.training.utils import count_parameters; [print(mode, count_parameters(create_resnet50_classifier(freeze_mode=mode))) for mode in ['all','partial','none']]"
 
 the frozen condition tests transfer learning as a fixed ImageNet feature extractor; 
 partial fine-tuning adapts only the highest-level semantic convolutional block (layer4) to ovarian ultrasound; 
@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import torch.nn as nn
 from torchvision.models import ResNet50_Weights, resnet50
+
 
 
 FREEZE_MODES = {
@@ -103,27 +104,3 @@ def create_resnet50_classifier(
 
     return model
 
-
-def count_parameters(
-    model: nn.Module,
-) -> dict[str, int]:
-    """Count total, trainable, and frozen parameters."""
-    total_parameters = sum(
-        parameter.numel()
-        for parameter in model.parameters()
-    )
-
-    trainable_parameters = sum(
-        parameter.numel()
-        for parameter in model.parameters()
-        if parameter.requires_grad
-    )
-
-    return {
-        "total": total_parameters,
-        "trainable": trainable_parameters,
-        "frozen": (
-            total_parameters
-            - trainable_parameters
-        ),
-    }

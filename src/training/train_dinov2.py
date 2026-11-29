@@ -13,11 +13,9 @@ python -m src.training.train_dinov2 --epochs 1 --experiment-name dinov2_linear_p
 from __future__ import annotations
 
 import argparse
-import random
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import torch
 import torch.nn as nn
 from torch.optim import AdamW
@@ -26,20 +24,10 @@ from src.data.dataloaders import create_dataloaders
 from src.experiments import Experiment
 from src.models.dinov2 import (
     DEFAULT_DINOV2_MODEL,
-    count_parameters,
     create_dinov2_classifier,
 )
 from src.training.engine import run_epoch
-
-
-def set_seed(seed: int) -> None:
-    """Configure reproducible random seeds."""
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
+from src.training.utils import set_seed, count_parameters
 
 
 def train_experiment(

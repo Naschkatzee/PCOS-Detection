@@ -40,6 +40,7 @@ import torch
 from torch import nn
 
 
+
 # Location of the official USFM repository.
 USFM_REPOSITORY = Path("external/USFM")
 
@@ -144,8 +145,15 @@ def create_usfm_classifier(
             for parameter in model.fc_norm.parameters():
                 parameter.requires_grad = True
 
-        # Train our new 3-class classifier.
+        # Train our new 3-class classifier
         for parameter in model.head.parameters():
             parameter.requires_grad = True
+
+        # Keep frozen transformer blocks in evaluation mode
+        # during classification-head training
+        if freeze_backbone:
+            model.frozen_eval_modules = (model.blocks,)
+
+        return model
 
     return model

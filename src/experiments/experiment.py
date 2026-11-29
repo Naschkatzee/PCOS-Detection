@@ -10,6 +10,8 @@ from typing import Any
 import pandas as pd
 import torch
 import torch.nn as nn
+import os
+import tempfile
 
 
 def sanitize_name(name: str) -> str:
@@ -46,12 +48,17 @@ class Experiment:
 
         experiment_root = base_dir / f"{timestamp}_{safe_name}"
 
-        counter = 1
-        while experiment_root.exists():
-            experiment_root = base_dir / (
-                f"{timestamp}_{safe_name}_{counter:02d}"
-            )
-            counter += 1
+        counter = 0
+
+        while True:
+            suffix = f"_{counter:02d}" if counter else ""
+            experiment_root = base_dir / f"{timestamp}_{safe_name}{suffix}"
+
+            try:
+                experiment_root.mkdir(parents=True, exist_ok=False)
+                break
+            except FileExistsError:
+                counter += 1
 
         experiment = cls(
             root=experiment_root,
@@ -80,23 +87,29 @@ class Experiment:
         """Load an existing experiment directory."""
         root = Path(experiment_dir)
 
-        if not root.exists():
-            raise FileNotFoundError(
-                f"Experiment directory does not exist: {root}"
+        if not root.is_dir():
+            raise NotADirectoryError(
+                f"Experiment directory does not exist or is not a directory: {root}"
             )
 
         status_path = root / "status.json"
         started_at = datetime.now()
 
-        if status_path.exists():
-            status = json.loads(
-                status_path.read_text(encoding="utf-8")
-            )
+        if status_path.is_file():
+            try:
+                status = json.loads(
+                    status_path.read_text(encoding="utf-8")
+                )
 
-            started_value = status.get("started_at")
+                started_value = status.get("started_at")
 
-            if started_value:
-                started_at = datetime.fromisoformat(started_value)
+                if started_value:
+                    started_at = datetime.fromisoformat(started_value)
+
+            except (json.JSONDecodeError, AttributeError, TypeError, ValueError) as exc:
+                raise ValueError(
+                    f"Invalid experiment status file: {status_path}"
+                ) from exc
 
         return cls(
             root=root,
@@ -148,16 +161,34 @@ class Experiment:
         path: Path,
         payload: Any,
     ) -> None:
-        """Save a JSON-serializable value."""
+        """Save JSON safely using a temporary file."""
         path.parent.mkdir(parents=True, exist_ok=True)
 
-        with path.open("w", encoding="utf-8") as file:
-            json.dump(
-                payload,
-                file,
-                indent=2,
-                default=str,
-            )
+        temporary_path = None
+
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w",
+                encoding="utf-8",
+                dir=path.parent,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
+                delete=False,
+            ) as file:
+                temporary_path = Path(file.name)
+
+                json.dump(
+                    payload,
+                    file,
+                    indent=2,
+                    default=str,
+                )
+
+            os.replace(temporary_path, path)
+
+        finally:
+            if temporary_path is not None:
+                temporary_path.unlink(missing_ok=True)
 
     def save_config(self, config: dict[str, Any]) -> None:
         """Save the experiment configuration."""
@@ -179,6 +210,7 @@ class Experiment:
         predictions: pd.DataFrame,
     ) -> None:
         """Save per-image model predictions."""
+        self.predictions_path.parent.mkdir(parents=True, exist_ok=True)
         predictions.to_csv(
             self.predictions_path,
             index=False,
@@ -192,22 +224,30 @@ class Experiment:
         validation_metrics: dict[str, float],
         arguments: dict[str, Any],
     ) -> None:
-        """Save the best model checkpoint."""
-        torch.save(
-            {
-                "epoch": epoch,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": optimizer.state_dict(),
-                "validation_metrics": validation_metrics,
-                "arguments": arguments,
-            },
-            self.checkpoint_path,
-        )
+        """Save the best model checkpoint safely."""
+        checkpoint_path = self.checkpoint_path
+        checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
+
+        temporary_path = checkpoint_path.with_suffix(".pt.tmp")
+
+        checkpoint = {
+            "epoch": epoch,
+            "model_state_dict": model.state_dict(),
+            "optimizer_state_dict": optimizer.state_dict(),
+            "validation_metrics": validation_metrics,
+            "arguments": arguments,
+        }
+
+        try:
+            torch.save(checkpoint, temporary_path)
+            os.replace(temporary_path, checkpoint_path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
 
     def log(self, message: str) -> None:
         """Append a timestamped message to the experiment log."""
         timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
         with self.log_path.open("a", encoding="utf-8") as file:
             file.write(f"[{timestamp}] {message}\n")
 
@@ -253,14 +293,13 @@ class Experiment:
         """Mark the experiment as failed."""
         finished_at = datetime.now()
         duration = (finished_at - self.started_at).total_seconds()
+        error_message = f"{type(error).__name__}: {error}"
 
         self.save_status(
             status="failed",
             finished_at=finished_at,
             duration_seconds=duration,
-            error=f"{type(error).__name__}: {error}",
+            error=error_message,
         )
 
-        self.log(
-            f"Experiment failed: {type(error).__name__}: {error}"
-        )
+        self.log(f"Experiment failed: {error_message}")

@@ -1,4 +1,6 @@
 """
+Shared training and evaluation loop for classification models
+
 python -c "from src.training.engine import run_epoch; print('Shared training engine imported successfully.')"
 
 one batch smoke test for the training engine:
@@ -14,6 +16,7 @@ from collections.abc import Iterable
 import torch
 from sklearn.metrics import accuracy_score, f1_score
 from torch import nn
+from src.data.constants import LABEL_TO_INDEX
 
 
 def run_epoch(
@@ -34,6 +37,18 @@ def run_epoch(
 
     if is_training:
         model.train()
+
+        # Keep frozen BatchNorm statistics unchanged
+        for module in model.modules():
+            if isinstance(module, nn.modules.batchnorm._BatchNorm):
+                if not any(
+                    parameter.requires_grad
+                    for parameter in module.parameters()
+                ):
+                    module.eval()
+        # Disable training-mode operations in explicitly frozen modules
+        for module in getattr(model, "frozen_eval_modules", ()):
+            module.eval()
     else:
         model.eval()
 
@@ -102,9 +117,19 @@ def run_epoch(
             all_labels,
             all_predictions,
         ),
+        # Macro F1 is calculated across all three classes, even if a class is
+        # absent from the evaluation subset. An absent class receives an F1 score
+        # of 0.0. This is an intentional evaluation policy applied consistently
+        # across all experiments.
+        #
+        # If all three classes are present in the validation/test set, this does
+        # not change the Macro F1 score. Otherwise, the result may differ from
+        # the previous implementation. Existing experiment metrics should not
+        # be overwritten
         "macro_f1": f1_score(
             all_labels,
             all_predictions,
+            labels=list(LABEL_TO_INDEX.values()),
             average="macro",
             zero_division=0,
         ),

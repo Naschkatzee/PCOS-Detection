@@ -24,11 +24,9 @@ python -m src.training.train_usfm ^
 from __future__ import annotations
 
 import argparse
-import random
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import torch
 import torch.nn as nn
 from torch.optim import AdamW
@@ -37,36 +35,7 @@ from src.data.dataloaders import create_dataloaders
 from src.experiments import Experiment
 from src.models.usfm import create_usfm_classifier
 from src.training.engine import run_epoch
-
-
-def set_seed(seed: int) -> None:
-    random.seed(seed)
-    np.random.seed(seed)
-    torch.manual_seed(seed)
-
-    if torch.cuda.is_available():
-        torch.cuda.manual_seed_all(seed)
-
-
-def count_parameters(
-    model: nn.Module,
-) -> dict[str, int]:
-    total = sum(
-        parameter.numel()
-        for parameter in model.parameters()
-    )
-
-    trainable = sum(
-        parameter.numel()
-        for parameter in model.parameters()
-        if parameter.requires_grad
-    )
-
-    return {
-        "total": total,
-        "trainable": trainable,
-        "frozen": total - trainable,
-    }
+from src.training.utils import set_seed, count_parameters
 
 
 def train_experiment(
@@ -223,6 +192,11 @@ def train_experiment(
                 "Saved new best checkpoint with "
                 f"validation macro F1 = "
                 f"{best_validation_f1:.4f}"
+            )
+
+            experiment.log(
+                f"Saved best checkpoint at epoch {epoch}; "
+                f"validation macro F1={best_validation_f1:.4f}"
             )
 
     experiment.log(

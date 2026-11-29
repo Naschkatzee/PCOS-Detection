@@ -41,12 +41,8 @@ python -c "from src.data.transforms import create_train_transforms; print(create
 """
 
 from __future__ import annotations
-
 from torchvision import transforms
-
-
-IMAGENET_MEAN = (0.485, 0.456, 0.406)
-IMAGENET_STD = (0.229, 0.224, 0.225)
+from src.data.constants import IMAGENET_MEAN, IMAGENET_STD
 
 
 def create_train_transforms(image_size: int = 224) -> transforms.Compose:

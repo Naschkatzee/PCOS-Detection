@@ -30,12 +30,8 @@ python -c "from src.data.dinov2_transforms import create_dinov2_train_transforms
 '''
 
 from __future__ import annotations
-
 from torchvision import transforms
-
-
-IMAGENET_MEAN = (0.485, 0.456, 0.406)
-IMAGENET_STD = (0.229, 0.224, 0.225)
+from src.data.constants import IMAGENET_MEAN, IMAGENET_STD
 
 
 def create_dinov2_train_transforms(
@@ -47,6 +43,13 @@ def create_dinov2_train_transforms(
     Keeps the official DINOv2 normalization while adding
     conservative augmentation for ultrasound images.
     """
+
+    if image_size <= 0 or image_size > 256:
+        raise ValueError(
+            "image_size must be between 1 and 256 "
+            "for the current DINOv2 preprocessing."
+            )
+
     return transforms.Compose(
         [
             transforms.Resize(
@@ -78,6 +81,12 @@ def create_dinov2_evaluation_transforms(
     Deterministic evaluation preprocessing matching
     the official DINOv2 processor.
     """
+    if image_size <= 0 or image_size > 256:
+        raise ValueError(
+            "image_size must be between 1 and 256 "
+            "for the current DINOv2 preprocessing."
+        )
+    
     return transforms.Compose(
         [
             transforms.Resize(

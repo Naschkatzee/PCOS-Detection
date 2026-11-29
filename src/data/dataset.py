@@ -30,14 +30,7 @@ import torch
 from PIL import Image
 from torch.utils.data import Dataset
 
-
-LABEL_TO_INDEX = {
-    "Dominant_Follicle": 0,
-    "Normal": 1,
-    "PCO": 2,
-}
-
-INDEX_TO_LABEL = {v: k for k, v in LABEL_TO_INDEX.items()}
+from src.data.constants import LABEL_TO_INDEX, INDEX_TO_LABEL
 
 
 class OvarianUltrasoundDataset(Dataset):
@@ -56,7 +49,7 @@ class OvarianUltrasoundDataset(Dataset):
         if not self.csv_path.exists():
             raise FileNotFoundError(f"Split CSV not found: {self.csv_path}")
 
-        if not self.image_root.exists():
+        if not self.image_root.is_dir():
             raise FileNotFoundError(
                 f"Image root directory not found: {self.image_root}"
             )
@@ -71,14 +64,17 @@ class OvarianUltrasoundDataset(Dataset):
                 f"CSV is missing required columns: {sorted(missing_columns)}"
             )
 
-        unknown_labels = (
-            set(self.dataframe["label"].unique()) - set(LABEL_TO_INDEX)
-        )
+        unknown_labels = set(
+            self.dataframe["label"].dropna().unique()
+            ) - set(LABEL_TO_INDEX)
+
+        if self.dataframe["label"].isna().any():
+            raise ValueError("CSV contains missing class labels.")
 
         if unknown_labels:
             raise ValueError(
                 f"Unknown labels found in CSV: {sorted(unknown_labels)}"
-            )
+                )
 
     def __len__(self) -> int:
         return len(self.dataframe)

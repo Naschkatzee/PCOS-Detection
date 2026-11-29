@@ -24,7 +24,7 @@ Linear layer
 Dominant Follicle / Normal / PCO
 
 Smoke test:
-python -c "import torch; from src.models.dinov2 import create_dinov2_classifier, count_parameters; model = create_dinov2_classifier(); x = torch.randn(2, 3, 224, 224); y = model(x); print('Output:', y.shape); print('Parameters:', count_parameters(model))"
+python -c "import torch; from src.models.dinov2 import create_dinov2_classifier; from src.training.utils importcount_parameters; model = create_dinov2_classifier(); x = torch.randn(2, 3, 224, 224); y = model(x); print('Output:', y.shape); print('Parameters:', count_parameters(model))"
 
 This experiment is a linear-probe/frozen-feature baseline for DINOv2. The pretrained DINOv2 representation remains fixed and only 
 a newly initialized classification head is optimized on the ovarian ultrasound training set. 
@@ -39,6 +39,7 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 from transformers import AutoModel
+
 
 
 DEFAULT_DINOV2_MODEL = "facebook/dinov2-small"
@@ -75,9 +76,21 @@ class DINOv2Classifier(nn.Module):
             ),
         )
 
-        if freeze_backbone:
+        self.freeze_backbone = freeze_backbone
+
+        if self.freeze_backbone:
             for parameter in self.backbone.parameters():
                 parameter.requires_grad = False
+
+
+    def train(self, mode: bool = True):
+        super().train(mode)
+
+        if self.freeze_backbone:
+            self.backbone.eval()
+
+        return self
+
 
     def forward(
         self,
@@ -111,25 +124,3 @@ def create_dinov2_classifier(
         dropout=dropout,
         freeze_backbone=freeze_backbone,
     )
-
-
-def count_parameters(
-    model: nn.Module,
-) -> dict[str, int]:
-    """Count total, trainable, and frozen parameters."""
-    total = sum(
-        parameter.numel()
-        for parameter in model.parameters()
-    )
-
-    trainable = sum(
-        parameter.numel()
-        for parameter in model.parameters()
-        if parameter.requires_grad
-    )
-
-    return {
-        "total": total,
-        "trainable": trainable,
-        "frozen": total - trainable,
-    }

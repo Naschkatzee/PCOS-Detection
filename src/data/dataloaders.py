@@ -13,16 +13,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import torch
 from torch.utils.data import DataLoader
 
 from src.data.dataset import OvarianUltrasoundDataset
-from src.data.transforms import (
-    create_evaluation_transforms,
-    create_train_transforms,
-)
-
-import torch
-
 from src.data.transforms import (
     create_evaluation_transforms,
     create_train_transforms,
@@ -80,9 +74,9 @@ def create_dataloaders(
             )
     else:
         raise ValueError(
-        "transform_name must be either "
-                    "'resnet' or 'dinov2'."
-                    )
+        f"Unknown transform_name: {transform_name!r}. "
+        "Expected one of: 'resnet', 'dinov2', 'usfm'."
+        )
 
     train_dataset = OvarianUltrasoundDataset(
         csv_path=splits_root / "train.csv",
@@ -102,28 +96,28 @@ def create_dataloaders(
         transform=evaluation_transform,
     )
 
+    loader_kwargs = {
+        "batch_size": batch_size,
+        "num_workers": num_workers,
+        "pin_memory": torch.cuda.is_available(),
+    }
+
     train_loader = DataLoader(
         train_dataset,
-        batch_size=batch_size,
         shuffle=True,
-        num_workers=num_workers,
-        pin_memory=torch.cuda.is_available(),
+        **loader_kwargs,
     )
 
     validation_loader = DataLoader(
         validation_dataset,
-        batch_size=batch_size,
         shuffle=False,
-        num_workers=num_workers,
-        pin_memory=torch.cuda.is_available(),
+        **loader_kwargs,
     )
 
     test_loader = DataLoader(
         test_dataset,
-        batch_size=batch_size,
         shuffle=False,
-        num_workers=num_workers,
-        pin_memory=torch.cuda.is_available(),
+        **loader_kwargs,
     )
 
     return train_loader, validation_loader, test_loader

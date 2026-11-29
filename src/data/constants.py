@@ -1,12 +1,4 @@
-'''
-keep project-wide constants in one place so they are not duplicated throughout the code
-
-Contains:
-
-label mappings
-class names
-maybe supported image extensions
-'''
+"""Shares class labels for ovarian ultrasound classification."""
 
 LABEL_TO_INDEX = {
     "Dominant_Follicle": 0,
@@ -15,3 +7,6 @@ LABEL_TO_INDEX = {
 }
 
 INDEX_TO_LABEL = {v: k for k, v in LABEL_TO_INDEX.items()}
+
+IMAGENET_MEAN = (0.485, 0.456, 0.406)
+IMAGENET_STD = (0.229, 0.224, 0.225)
