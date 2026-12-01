@@ -27,7 +27,7 @@ import torch
 from sklearn.metrics import ConfusionMatrixDisplay, confusion_matrix
 
 from src.data.dataloaders import create_dataloaders
-from src.data.dataset import INDEX_TO_LABEL
+from src.data.constants import INDEX_TO_LABEL
 from src.evaluation.engine import evaluate_model
 from src.models.usfm import create_usfm_classifier
 
@@ -96,23 +96,17 @@ def main() -> None:
     number_of_classes=3,
 )
 
-    predictions = pd.DataFrame(prediction_rows)
-
-    label_names = {
-        0: "Dominant_Follicle",
-        1: "Normal",
-        2: "PCO",
-    }
+    predictions = pd.DataFrame(prediction_rows) 
 
     predictions["true_index"] = predictions["true_label"]
     predictions["predicted_index"] = predictions["predicted_label"]
 
     predictions["true_label"] = (
-        predictions["true_index"].map(label_names)
+        predictions["true_index"].map(INDEX_TO_LABEL)
     )
 
     predictions["predicted_label"] = (
-        predictions["predicted_index"].map(label_names)
+        predictions["predicted_index"].map(INDEX_TO_LABEL)
     )
 
     predictions["correct"] = (
@@ -144,11 +138,6 @@ def main() -> None:
     ) as file:
         json.dump(metrics, file, indent=2)
 
-    # Save individual predictions.
-    predictions.to_csv(
-    experiment_dir / "predictions.csv",
-    index=False,
-)
 
     print("\nTest results")
     print(f"Accuracy:          {metrics['accuracy']:.4f}")

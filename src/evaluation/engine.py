@@ -108,9 +108,13 @@ def evaluate_model(
             labels_array,
             predictions_array,
         ),
+        # Include all classes, even if some are absent from the evaluation set.
+        # An absent class receives an F1 score of 0.0.
+        # This keeps Macro F1 consistent with the training engine.
         "macro_f1": f1_score(
             labels_array,
             predictions_array,
+            labels=list(range(number_of_classes)),
             average="macro",
             zero_division=0,
         ),

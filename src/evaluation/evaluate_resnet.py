@@ -29,7 +29,7 @@ from torch.nn import functional as F
 from tqdm import tqdm
 
 from src.data.dataloaders import create_dataloaders
-from src.data.dataset import INDEX_TO_LABEL, LABEL_TO_INDEX
+from src.data.constants import INDEX_TO_LABEL, LABEL_TO_INDEX
 from src.experiments import Experiment
 from src.models.resnet import create_resnet50_classifier
 
@@ -224,10 +224,15 @@ def calculate_metrics(
                 zero_division=0,
             )
         ),
+        # Include all three classes when calculating Macro F1.
+        # If a class is absent from both true labels and predictions,
+        # its F1 score is treated as 0.0.
+        # This ensures consistent evaluation across all models.
         "macro_f1": float(
             f1_score(
                 true_labels,
                 predicted_labels,
+                labels=list(LABEL_TO_INDEX.values()),
                 average="macro",
                 zero_division=0,
             )

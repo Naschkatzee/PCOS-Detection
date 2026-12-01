@@ -52,7 +52,7 @@ from src.models.dinov2 import create_dinov2_classifier
 import matplotlib.pyplot as plt
 from sklearn.metrics import confusion_matrix
 
-from src.data.dataset import INDEX_TO_LABEL
+from src.data.constants import INDEX_TO_LABEL
 
 def load_json(path: Path) -> dict[str, Any]:
     """Load a JSON object."""
@@ -122,12 +122,6 @@ def create_predictions_dataframe(
         prediction_rows
     )
 
-    label_names = {
-        0: "Dominant_Follicle",
-        1: "Normal",
-        2: "PCO",
-    }
-
     dataframe["true_index"] = dataframe[
         "true_label"
     ]
@@ -138,11 +132,11 @@ def create_predictions_dataframe(
 
     dataframe["true_label"] = dataframe[
         "true_index"
-    ].map(label_names)
+    ].map(INDEX_TO_LABEL)
 
     dataframe["predicted_label"] = dataframe[
         "predicted_index"
-    ].map(label_names)
+    ].map(INDEX_TO_LABEL)
 
     dataframe["correct"] = (
         dataframe["true_index"]
