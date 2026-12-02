@@ -27,7 +27,7 @@ from pytorch_grad_cam.utils.image import show_cam_on_image
 from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
 from torch.nn import functional as F
 
-from src.data.dataset import INDEX_TO_LABEL, LABEL_TO_INDEX
+from src.data.constants import INDEX_TO_LABEL, LABEL_TO_INDEX
 from src.data.transforms import create_evaluation_transforms
 from src.experiments import Experiment
 from src.models.resnet import create_resnet50_classifier

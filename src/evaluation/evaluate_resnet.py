@@ -47,6 +47,12 @@ def load_config(path: Path) -> dict[str, Any]:
     if not isinstance(config, dict):
         raise ValueError("config.json must contain a JSON object.")
 
+    if config.get("model") != "resnet50":
+        raise ValueError(
+            "This evaluator expects a ResNet-50 experiment. "
+            f"Found model: {config.get('model')!r}"
+        )
+
     return config
 
 
@@ -63,17 +69,25 @@ def load_model(
 
     checkpoint = torch.load(
         experiment.checkpoint_path,
-        map_location=device,
+        map_location="cpu",
         weights_only=False,
     )
 
+    
+    freeze_mode = config.get("freeze_mode", "all")
+
+    if freeze_mode not in ("all", "partial", "none"):
+        raise ValueError(
+            f"Unsupported ResNet freeze mode: {freeze_mode!r}. "
+            "Expected 'all', 'partial', or 'none'."
+        )
+
     model = create_resnet50_classifier(
         number_of_classes=len(LABEL_TO_INDEX),
-        freeze_backbone=bool(
-            config.get("freeze_backbone", True)
-        ),
+        freeze_mode=freeze_mode,
         dropout=float(config.get("dropout", 0.2)),
     )
+
 
     model.load_state_dict(
         checkpoint["model_state_dict"]
@@ -212,6 +226,7 @@ def calculate_metrics(
             precision_score(
                 true_labels,
                 predicted_labels,
+                labels=list(LABEL_TO_INDEX.values()),
                 average="macro",
                 zero_division=0,
             )
@@ -220,6 +235,7 @@ def calculate_metrics(
             recall_score(
                 true_labels,
                 predicted_labels,
+                labels=list(LABEL_TO_INDEX.values()),
                 average="macro",
                 zero_division=0,
             )

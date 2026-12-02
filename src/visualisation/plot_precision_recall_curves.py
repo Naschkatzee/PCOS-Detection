@@ -24,7 +24,7 @@ from sklearn.metrics import (
 )
 from sklearn.preprocessing import label_binarize
 
-from src.data.dataset import INDEX_TO_LABEL
+from src.data.constants import INDEX_TO_LABEL
 from src.experiments import Experiment
 
 

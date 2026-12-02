@@ -120,8 +120,9 @@ def evaluate_model(
         ),
     }
 
+
+    # Macro one-vs-rest ROC-AUC requires all classes to be present.
     try:
-        # Macro one-vs-rest ROC-AUC
         metrics["macro_roc_auc"] = roc_auc_score(
             labels_array,
             probabilities_array,
@@ -129,27 +130,24 @@ def evaluate_model(
             multi_class="ovr",
             average="macro",
         )
+    except ValueError:
+        metrics["macro_roc_auc"] = float("nan")
 
-        # Per-class one-vs-rest ROC-AUC
-        for class_index in range(number_of_classes):
-            binary_labels = (
-                labels_array == class_index
-            ).astype(int)
+    # Calculate per-class ROC-AUC independently.
+    for class_index in range(number_of_classes):
+        binary_labels = (
+            labels_array == class_index
+        ).astype(int)
 
-            metrics[
-                f"roc_auc_class_{class_index}"
-            ] = roc_auc_score(
+        # ROC-AUC is undefined without positive and negative samples.
+        if len(np.unique(binary_labels)) < 2:
+            metrics[f"roc_auc_class_{class_index}"] = float("nan")
+        else:
+            metrics[f"roc_auc_class_{class_index}"] = roc_auc_score(
                 binary_labels,
                 probabilities_array[:, class_index],
             )
 
-    except ValueError:
-        metrics["macro_roc_auc"] = float("nan")
-
-        for class_index in range(number_of_classes):
-            metrics[
-                f"roc_auc_class_{class_index}"
-            ] = float("nan")
 
     prediction_rows = []
 

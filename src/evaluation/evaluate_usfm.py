@@ -30,6 +30,7 @@ from src.data.dataloaders import create_dataloaders
 from src.data.constants import INDEX_TO_LABEL
 from src.evaluation.engine import evaluate_model
 from src.models.usfm import create_usfm_classifier
+from src.experiments.experiment import Experiment
 
 import pandas as pd
 
@@ -55,6 +56,11 @@ def main() -> None:
         encoding="utf-8",
     ) as file:
         config = json.load(file)
+    if config.get("model") != "usfm":
+        raise ValueError(
+            "This evaluator expects a USFM experiment. "
+            f"Found model: {config.get('model')!r}"
+        )
 
     device = torch.device(
         "cuda" if torch.cuda.is_available() else "cpu"
@@ -63,10 +69,17 @@ def main() -> None:
     print(f"Using device: {device}")
     print(f"Experiment: {experiment_dir}")
 
-    # Create exactly the same USFM model structure.
+    freeze_mode = config.get("freeze_mode")
+
+    if freeze_mode not in ("all", "none"):
+        raise ValueError(
+            f"Unsupported USFM freeze mode: {freeze_mode!r}. "
+            "Expected 'all' or 'none'."
+        )
+
     model = create_usfm_classifier(
         number_of_classes=3,
-        freeze_backbone=True,
+        freeze_backbone=(freeze_mode == "all"),
     )
 
     # Load the best model saved during training.
@@ -125,18 +138,10 @@ def main() -> None:
         }
     )
 
-    predictions.to_csv(
-        experiment_dir / "predictions.csv",
-        index=False,
-    )
+    experiment.save_predictions(predictions)
 
-    # Save metrics.
-    with open(
-        experiment_dir / "metrics.json",
-        "w",
-        encoding="utf-8",
-    ) as file:
-        json.dump(metrics, file, indent=2)
+    # Save metrics using the shared Experiment class.
+    experiment = Experiment.load(experiment_dir)
 
 
     print("\nTest results")
@@ -166,6 +171,17 @@ def main() -> None:
         predicted_labels,
         labels=[0, 1, 2],
     )
+    # Use the same metrics format as ResNet-50 and DINOv2.
+    result = {
+        "checkpoint_epoch": int(checkpoint.get("epoch", -1)),
+        "checkpoint_validation_metrics": checkpoint.get(
+            "validation_metrics", {}
+        ),
+        "test_metrics": metrics,
+        "confusion_matrix": matrix.tolist(),
+    }
+
+    experiment.save_metrics(result)
 
     class_names = [
         INDEX_TO_LABEL[index]

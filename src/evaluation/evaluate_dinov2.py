@@ -76,12 +76,19 @@ def load_model(
     experiment: Experiment,
     config: dict[str, Any],
     device: torch.device,
-) -> torch.nn.Module:
-    """Reconstruct DINOv2 and load the saved checkpoint."""
+) -> tuple[torch.nn.Module, dict[str, Any]]:
+    """Reconstruct DINOv2 and return the model and its checkpoint."""
     if not experiment.checkpoint_path.exists():
         raise FileNotFoundError(
             f"Checkpoint not found: "
             f"{experiment.checkpoint_path}"
+        )
+    freeze_mode = config.get("freeze_mode", "all")
+
+    if freeze_mode not in ("all", "none"):
+        raise ValueError(
+            f"Unsupported DINOv2 freeze mode: {freeze_mode!r}. "
+            "Expected 'all' or 'none'."
         )
 
     model = create_dinov2_classifier(
@@ -89,7 +96,7 @@ def load_model(
         dropout=float(
             config.get("dropout", 0.2)
         ),
-        freeze_backbone=True,
+        freeze_backbone=(freeze_mode == "all"),
         model_name=str(
             config.get(
                 "model_name",
@@ -100,7 +107,7 @@ def load_model(
 
     checkpoint = torch.load(
         experiment.checkpoint_path,
-        map_location=device,
+        map_location="cpu",
         weights_only=False,
     )
 
@@ -111,7 +118,7 @@ def load_model(
     model.to(device)
     model.eval()
 
-    return model
+    return model, checkpoint
 
 
 def create_predictions_dataframe(
@@ -178,7 +185,7 @@ def evaluate_experiment(
 
     print(f"Using device: {device}")
 
-    model = load_model(
+    model, checkpoint = load_model(
         experiment=experiment,
         config=config,
         device=device,
@@ -224,12 +231,6 @@ def evaluate_experiment(
 
     experiment.save_predictions(
         predictions
-    )
-
-    checkpoint = torch.load(
-        experiment.checkpoint_path,
-        map_location="cpu",
-        weights_only=False,
     )
 
     result = {
