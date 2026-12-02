@@ -37,6 +37,8 @@ from src.models.usfm import create_usfm_classifier
 from src.training.engine import run_epoch
 from src.training.utils import set_seed, count_parameters
 
+from src.visualisation.plot_training_history import plot_training_history
+
 
 def train_experiment(
     arguments: argparse.Namespace,

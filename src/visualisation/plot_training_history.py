@@ -66,27 +66,38 @@ def plot_metric(
         metric.replace("_", " ").title(),
     )
 
-    figure, axis = plt.subplots(figsize=(7, 5))
+    
+    figure, axis = plt.subplots(figsize=(10, 5.5))
 
     axis.plot(
         epochs,
         training_values,
-        marker="o",
+        linewidth=2,
         label="Training",
     )
     axis.plot(
         epochs,
         validation_values,
-        marker="s",
+        linewidth=2,
         label="Validation",
     )
 
     axis.set_xlabel("Epoch")
     axis.set_ylabel(label)
-    axis.set_title(f"Training and validation {label.lower()}")
-    axis.set_xticks(epochs)
-    axis.grid(True, alpha=0.3)
-    axis.legend()
+    axis.set_title(
+        f"Training and validation {label.lower()}"
+    )
+
+    # Show a limited number of readable epoch labels.
+    from matplotlib.ticker import MaxNLocator
+
+    axis.xaxis.set_major_locator(
+        MaxNLocator(nbins=8, integer=True)
+    )
+    axis.set_xlim(min(epochs), max(epochs))
+
+    axis.grid(True, alpha=0.25, linestyle="--")
+    axis.legend(frameon=False)
 
     figure.tight_layout()
 
@@ -102,6 +113,7 @@ def plot_metric(
     )
 
     plt.close(figure)
+
 
 
 def plot_training_history(

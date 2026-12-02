@@ -28,6 +28,7 @@ from src.models.dinov2 import (
 )
 from src.training.engine import run_epoch
 from src.training.utils import set_seed, count_parameters
+from src.visualisation.plot_training_history import plot_training_history
 
 
 def train_experiment(
@@ -250,6 +251,8 @@ def train(
             experiment=experiment,
         )
 
+        plot_training_history(experiment)
+
         experiment.complete()
 
         return experiment
@@ -341,7 +344,6 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     train(parse_args())
-
 
 if __name__ == "__main__":
     main()
