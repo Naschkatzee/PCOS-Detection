@@ -29,3 +29,4 @@
 [2026-09-12 18:00:02] Generated one-vs-rest precision-recall curves.
 [2026-09-12 18:02:16] Generated confidence analysis figures.
 [2026-09-12 18:15:39] DINOv2 test evaluation completed. Accuracy=0.7143, balanced_accuracy=0.6889, macro_f1=0.7029, macro_roc_auc=0.9120
+[2026-12-02 15:39:30] Generated dinov2 Grad-CAM for 3 test images

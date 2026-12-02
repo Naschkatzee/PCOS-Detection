@@ -1,0 +1,4 @@
+source_path,true_label,predicted_label,saved_confidence,recomputed_confidence,recomputed_predicted_index,target_mode,gradcam_target_label,output_path
+Dominant_Follicle\Dominant_Follicle_87.jpg,Dominant_Follicle,Dominant_Follicle,0.9933235049247742,0.9933233857154846,0,predicted,Dominant_Follicle,experiments\2026-09-12_15-39-11_dinov2_linear_probe_15ep\xai\gradcam_dinov2\01_correct_true_Dominant_Follicle_pred_Dominant_Follicle.png
+Normal\Normal_14.jpg,Normal,Normal,0.996269941329956,0.996269941329956,1,predicted,Normal,experiments\2026-09-12_15-39-11_dinov2_linear_probe_15ep\xai\gradcam_dinov2\02_correct_true_Normal_pred_Normal.png
+PCO\PCO_97.jpg,PCO,PCO,0.9220698475837708,0.9220694303512573,2,predicted,PCO,experiments\2026-09-12_15-39-11_dinov2_linear_probe_15ep\xai\gradcam_dinov2\03_correct_true_PCO_pred_PCO.png

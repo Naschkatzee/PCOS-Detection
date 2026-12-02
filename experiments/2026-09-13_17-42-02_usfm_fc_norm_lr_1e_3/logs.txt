@@ -7,3 +7,4 @@
 [2026-09-13 20:44:28] Generated one-vs-rest precision-recall curves.
 [2026-09-13 20:44:39] Generated confidence analysis figures.
 [2026-09-13 20:44:53] Generated correct and incorrect prediction galleries.
+[2026-12-02 15:45:41] Generated usfm Grad-CAM for 3 test images
