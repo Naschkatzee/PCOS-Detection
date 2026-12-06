@@ -1,0 +1,20 @@
+{
+  "experiment_name": "resnet_r08_partial_lr3e4_300ep",
+  "model": "resnet50",
+  "pretrained": true,
+  "freeze_mode": "partial",
+  "dataset_root": "dataset\\raw\\ovarian_ultrasound",
+  "splits_root": "dataset\\splits",
+  "epochs": 300,
+  "batch_size": 8,
+  "image_size": 224,
+  "num_workers": 0,
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "dropout": 0.2,
+  "seed": 42,
+  "device": "cuda",
+  "total_parameters": 23514179,
+  "trainable_parameters": 14970883,
+  "frozen_parameters": 8543296
+}
