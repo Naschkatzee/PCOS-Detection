@@ -94,7 +94,10 @@ def plot_metric(
     axis.xaxis.set_major_locator(
         MaxNLocator(nbins=8, integer=True)
     )
-    axis.set_xlim(min(epochs), max(epochs))
+    if len(epochs) == 1:
+        axis.set_xlim(epochs[0] - 0.5, epochs[0] + 0.5)
+    else:
+        axis.set_xlim(min(epochs), max(epochs))
 
     axis.grid(True, alpha=0.25, linestyle="--")
     axis.legend(frameon=False)
