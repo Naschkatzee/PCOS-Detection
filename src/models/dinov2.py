@@ -54,6 +54,7 @@ class DINOv2Classifier(nn.Module):
         model_name: str = DEFAULT_DINOV2_MODEL,
         dropout: float = 0.2,
         freeze_backbone: bool = True,
+        freeze_mode: str | None = None,
     ) -> None:
         super().__init__()
 
@@ -76,20 +77,45 @@ class DINOv2Classifier(nn.Module):
             ),
         )
 
-        self.freeze_backbone = freeze_backbone
+        
+        if freeze_mode is None:
+            freeze_mode = "all" if freeze_backbone else "none"
 
-        if self.freeze_backbone:
+        if freeze_mode not in ("all", "partial", "none"):
+            raise ValueError(
+                "freeze_mode must be 'all', 'partial', or 'none'."
+            )
+
+        self.freeze_mode = freeze_mode
+        self.freeze_backbone = freeze_mode == "all"
+
+        if freeze_mode in ("all", "partial"):
             for parameter in self.backbone.parameters():
                 parameter.requires_grad = False
+
+        if freeze_mode == "partial":
+            # Fine-tune the last two Transformer blocks.
+            for block in self.backbone.encoder.layer[-2:]:
+                for parameter in block.parameters():
+                    parameter.requires_grad = True
 
 
     def train(self, mode: bool = True):
         super().train(mode)
 
-        if self.freeze_backbone:
+        if self.freeze_mode == "all":
             self.backbone.eval()
 
+        elif self.freeze_mode == "partial":
+            # Keep frozen backbone components in eval mode.
+            self.backbone.eval()
+
+            # Enable training mode for the last two blocks.
+            for block in self.backbone.encoder.layer[-2:]:
+                block.train(mode)
+
         return self
+
 
 
     def forward(
@@ -116,6 +142,7 @@ def create_dinov2_classifier(
     dropout: float = 0.2,
     freeze_backbone: bool = True,
     model_name: str = DEFAULT_DINOV2_MODEL,
+    freeze_mode: str | None = None,
 ) -> DINOv2Classifier:
     """Create a pretrained DINOv2 classifier."""
     return DINOv2Classifier(
@@ -123,4 +150,5 @@ def create_dinov2_classifier(
         model_name=model_name,
         dropout=dropout,
         freeze_backbone=freeze_backbone,
+        freeze_mode=freeze_mode,
     )

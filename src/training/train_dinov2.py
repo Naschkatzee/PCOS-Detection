@@ -58,7 +58,7 @@ def train_experiment(
     model = create_dinov2_classifier(
         number_of_classes=3,
         dropout=arguments.dropout,
-        freeze_backbone=True,
+        freeze_mode=arguments.freeze_mode,
         model_name=arguments.model_name,
     ).to(device)
 
@@ -75,7 +75,6 @@ def train_experiment(
         "model": "dinov2",
         "model_name": arguments.model_name,
         "pretrained": True,
-        "freeze_mode": "all",
         "transform_name": "dinov2",
         "dataset_root": str(arguments.dataset_root),
         "splits_root": str(arguments.splits_root),
@@ -90,6 +89,7 @@ def train_experiment(
         "device": str(device),
         "total_parameters": parameter_counts["total"],
         "trainable_parameters": parameter_counts["trainable"],
+        "freeze_mode": arguments.freeze_mode,
     }
 
     experiment.save_config(config)
@@ -322,6 +322,17 @@ def parse_args() -> argparse.Namespace:
         "--learning-rate",
         type=float,
         default=1e-3,
+    )
+    parser.add_argument(
+    "--freeze-mode",
+    type=str,
+    choices=("all", "partial", "none"),
+    default="all",
+    help=(
+        "all: frozen backbone; "
+        "partial: fine-tune last two Transformer blocks; "
+        "none: fine-tune entire backbone."
+    ),
     )
     parser.add_argument(
         "--weight-decay",
