@@ -65,7 +65,7 @@ def train_experiment(
 
     model = create_usfm_classifier(
         number_of_classes=3,
-        freeze_backbone=True,
+        freeze_mode=arguments.freeze_mode,
     ).to(device)
 
     parameter_counts = count_parameters(model)
@@ -80,7 +80,7 @@ def train_experiment(
         "experiment_name": arguments.experiment_name,
         "model": "usfm",
         "pretrained": True,
-        "freeze_mode": "all",
+        "freeze_mode": arguments.freeze_mode,
         "transform_name": "usfm",
         "dataset_root": str(arguments.dataset_root),
         "splits_root": str(arguments.splits_root),
@@ -234,6 +234,7 @@ def train(
             arguments=arguments,
             experiment=experiment,
         )
+        plot_training_history(experiment)
 
         experiment.complete()
 
@@ -305,6 +306,18 @@ def parse_args() -> argparse.Namespace:
         default=1e-3,
     )
 
+    parser.add_argument(
+    "--freeze-mode",
+    type=str,
+    choices=("all", "partial", "none"),
+    default="all",
+    help=(
+        "all: frozen backbone; "
+        "partial: fine-tune last two Transformer blocks; "
+        "none: fine-tune entire backbone."
+    ),
+)
+    
     parser.add_argument(
         "--weight-decay",
         type=float,

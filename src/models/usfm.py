@@ -57,6 +57,7 @@ def create_usfm_classifier(
     number_of_classes: int = 3,
     checkpoint_path: Path = DEFAULT_USFM_CHECKPOINT,
     freeze_backbone: bool = True,
+    freeze_mode: str | None = None,
 ) -> nn.Module:
     """
     Create USFM with a classification head.
@@ -135,25 +136,43 @@ def create_usfm_classifier(
     print("Missing keys:", missing_keys)
     print("Unexpected keys:", unexpected_keys)
 
-    if freeze_backbone:
+    
+    if freeze_mode is None:
+        freeze_mode = "all" if freeze_backbone else "none"
+
+    if freeze_mode not in ("all", "partial", "none"):
+        raise ValueError(
+            "freeze_mode must be 'all', 'partial', or 'none'."
+        )
+
+    if freeze_mode in ("all", "partial"):
+        # Freeze the entire model first.
         for parameter in model.parameters():
             parameter.requires_grad = False
 
-        # fc_norm is not present in the pretrained checkpoint,
-        # so it must be allowed to learn.
+        # fc_norm was not loaded from the pretrained checkpoint.
+        # It must remain trainable.
         if model.fc_norm is not None:
             for parameter in model.fc_norm.parameters():
                 parameter.requires_grad = True
 
-        # Train our new 3-class classifier
+        # Train the classification head.
         for parameter in model.head.parameters():
             parameter.requires_grad = True
 
-        # Keep frozen transformer blocks in evaluation mode
-        # during classification-head training
-        if freeze_backbone:
-            model.frozen_eval_modules = (model.blocks,)
+    if freeze_mode == "all":
+        # All Transformer blocks must remain in eval mode.
+        model.frozen_eval_modules = (model.blocks,)
 
-        return model
+    elif freeze_mode == "partial":
+        # Unfreeze the last two Transformer blocks.
+        for block in model.blocks[-2:]:
+            for parameter in block.parameters():
+                parameter.requires_grad = True
+
+        # Only the first ten blocks remain frozen.
+        model.frozen_eval_modules = tuple(model.blocks[:-2])
+
+
 
     return model

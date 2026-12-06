@@ -1,0 +1,19 @@
+{
+  "experiment_name": "usfm_u11_partial_lr1e5_300ep",
+  "model": "usfm",
+  "pretrained": true,
+  "freeze_mode": "partial",
+  "transform_name": "usfm",
+  "dataset_root": "dataset\\raw\\ovarian_ultrasound",
+  "splits_root": "dataset\\splits",
+  "epochs": 300,
+  "batch_size": 8,
+  "image_size": 224,
+  "num_workers": 0,
+  "learning_rate": 1e-05,
+  "weight_decay": 0.0001,
+  "seed": 42,
+  "device": "cuda",
+  "total_parameters": 85764291,
+  "trainable_parameters": 14198691
+}

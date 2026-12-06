@@ -25,7 +25,10 @@ def set_seed(seed: int) -> None:
 
     # Raise an error if PyTorch encounters a known
     # nondeterministic operation without a deterministic alternative.
-    torch.use_deterministic_algorithms(True)
+    torch.use_deterministic_algorithms(
+    True,
+    warn_only=True,
+)
 
 
 
