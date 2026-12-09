@@ -58,12 +58,12 @@ def load_trained_model(kind: str, experiment: Experiment, config: dict, device: 
 
     if kind == "dinov2":
         freeze_mode = config.get("freeze_mode", "all")
-        if freeze_mode not in ("all", "none"):
+        if freeze_mode not in ("all", "partial", "none"):
             raise ValueError(f"Unsupported DINOv2 freeze_mode: {freeze_mode!r}")
         model = create_dinov2_classifier(
             number_of_classes=len(INDEX_TO_LABEL),
             dropout=float(config.get("dropout", 0.2)),
-            freeze_backbone=(freeze_mode == "all"),
+            freeze_mode=freeze_mode,
             model_name=str(config.get("model_name", "facebook/dinov2-small")),
         )
         # For a CLS-token classifier, patch-token gradients in the final
@@ -71,11 +71,11 @@ def load_trained_model(kind: str, experiment: Experiment, config: dict, device: 
         target_layers = [model.backbone.encoder.layer[-2].norm1]
     else:
         freeze_mode = config.get("freeze_mode", "all")
-        if freeze_mode not in ("all", "none"):
+        if freeze_mode not in ("all", "partial", "none"):
             raise ValueError(f"Unsupported USFM freeze_mode: {freeze_mode!r}")
         model = create_usfm_classifier(
             number_of_classes=len(INDEX_TO_LABEL),
-            freeze_backbone=(freeze_mode == "all"),
+            freeze_mode=freeze_mode,
         )
         # USFM uses mean pooling over patch tokens, so the final block
         # still influences the classifier through its patch representations.

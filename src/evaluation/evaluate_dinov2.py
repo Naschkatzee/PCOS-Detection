@@ -391,9 +391,16 @@ def main() -> None:
         arguments.experiment_dir
     )
 
-    output_dir = arguments.output_dir
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_experiment = Experiment.load(output_dir)
+    if arguments.output_dir is None:
+        output_experiment = experiment
+    else:
+        arguments.output_dir.mkdir(
+            parents=True,
+            exist_ok=True,
+        )
+        output_experiment = Experiment.load(
+            arguments.output_dir
+        )
 
     evaluate_experiment(
         experiment,
