@@ -85,10 +85,10 @@ def load_model(
         )
     freeze_mode = config.get("freeze_mode", "all")
 
-    if freeze_mode not in ("all", "none"):
+    if freeze_mode not in ("all", "partial", "none"):
         raise ValueError(
             f"Unsupported DINOv2 freeze mode: {freeze_mode!r}. "
-            "Expected 'all' or 'none'."
+            "Expected 'all', 'partial', or 'none'."
         )
 
     model = create_dinov2_classifier(
@@ -96,7 +96,7 @@ def load_model(
         dropout=float(
             config.get("dropout", 0.2)
         ),
-        freeze_backbone=(freeze_mode == "all"),
+        freeze_mode=freeze_mode,
         model_name=str(
             config.get(
                 "model_name",
@@ -166,8 +166,11 @@ def create_predictions_dataframe(
 
 def evaluate_experiment(
     experiment: Experiment,
+    output_experiment: Experiment | None = None,
 ) -> None:
     """Evaluate the best DINOv2 checkpoint on the test set."""
+    if output_experiment is None:
+        output_experiment = experiment
     config = load_json(
         experiment.config_path
     )
@@ -229,7 +232,7 @@ def evaluate_experiment(
         labels=class_indices,
     ).tolist()
 
-    experiment.save_predictions(
+    output_experiment.save_predictions(
         predictions
     )
 
@@ -247,16 +250,16 @@ def evaluate_experiment(
         "confusion_matrix": matrix,
     }
 
-    experiment.save_metrics(
+    output_experiment.save_metrics(
         result
     )
 
     plot_confusion_matrix(
     matrix=matrix,
-    output_path=experiment.confusion_matrix_path,
+    output_path=output_experiment.confusion_matrix_path,
     )
 
-    experiment.log(
+    output_experiment.log(
         (
             "DINOv2 test evaluation completed. "
             f"Accuracy={metrics['accuracy']:.4f}, "
@@ -289,11 +292,11 @@ def evaluate_experiment(
 
     print(
         "\nPredictions saved to: "
-        f"{experiment.predictions_path}"
+        f"{output_experiment.predictions_path}"
     )
     print(
         "Metrics saved to: "
-        f"{experiment.metrics_path}"
+        f"{output_experiment.metrics_path}"
     )
 
 def plot_confusion_matrix(
@@ -371,6 +374,12 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         required=True,
     )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        required=True,
+        help="Directory for final test results.",
+    )
 
     return parser.parse_args()
 
@@ -382,8 +391,13 @@ def main() -> None:
         arguments.experiment_dir
     )
 
+    output_dir = arguments.output_dir
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_experiment = Experiment.load(output_dir)
+
     evaluate_experiment(
-        experiment
+        experiment,
+        output_experiment,
     )
 
 

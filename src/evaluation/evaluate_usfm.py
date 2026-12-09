@@ -44,10 +44,23 @@ def main() -> None:
         type=Path,
         required=True,
     )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Optional directory for evaluation results.",
+    )
 
     args = parser.parse_args()
 
     experiment_dir = args.experiment_dir
+    experiment = Experiment.load(experiment_dir)
+
+    if args.output_dir is None:
+        output_experiment = experiment
+    else:
+        args.output_dir.mkdir(parents=True, exist_ok=True)
+        output_experiment = Experiment.load(args.output_dir)
 
     # Read the settings that were used during training.
     with open(
@@ -138,10 +151,7 @@ def main() -> None:
         }
     )
 
-    experiment.save_predictions(predictions)
-
-    # Save metrics using the shared Experiment class.
-    experiment = Experiment.load(experiment_dir)
+    output_experiment.save_predictions(predictions)
 
 
     print("\nTest results")
@@ -181,7 +191,7 @@ def main() -> None:
         "confusion_matrix": matrix.tolist(),
     }
 
-    experiment.save_metrics(result)
+    output_experiment.save_metrics(result)
 
     class_names = [
         INDEX_TO_LABEL[index]
@@ -201,7 +211,7 @@ def main() -> None:
     plt.title("USFM Confusion Matrix")
     plt.tight_layout()
 
-    figures_dir = experiment_dir / "figures"
+    figures_dir = output_experiment.figures_dir
     figures_dir.mkdir(
         parents=True,
         exist_ok=True,

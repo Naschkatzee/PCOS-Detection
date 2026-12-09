@@ -332,8 +332,12 @@ def plot_confusion_matrix(
 
 def evaluate_experiment(
     experiment: Experiment,
+    output_experiment: Experiment | None = None,
 ) -> None:
-    """Evaluate one completed ResNet-50 experiment."""
+    """Evaluate an existing ResNet-50 checkpoint."""
+    if output_experiment is None:
+        output_experiment = experiment
+
     config = load_config(
         experiment.config_path
     )
@@ -383,7 +387,7 @@ def evaluate_experiment(
         predictions
     )
 
-    experiment.save_predictions(
+    output_experiment.save_predictions(
         predictions
     )
 
@@ -401,16 +405,16 @@ def evaluate_experiment(
         "confusion_matrix": matrix,
     }
 
-    experiment.save_metrics(result)
+    output_experiment.save_metrics(result)
 
     plot_confusion_matrix(
         matrix=matrix,
         output_path=(
-            experiment.confusion_matrix_path
+            output_experiment.confusion_matrix_path
         ),
     )
 
-    experiment.log(
+    output_experiment.log(
         (
             "Test evaluation completed. "
             f"Accuracy={metrics['accuracy']:.4f}, "
@@ -446,15 +450,15 @@ def evaluate_experiment(
 
     print(
         "\nPredictions saved to: "
-        f"{experiment.predictions_path}"
+        f"{output_experiment.predictions_path}"
     )
     print(
         "Metrics saved to: "
-        f"{experiment.metrics_path}"
+        f"{output_experiment.metrics_path}"
     )
     print(
         "Confusion matrix saved to: "
-        f"{experiment.confusion_matrix_path}"
+        f"{output_experiment.confusion_matrix_path}"
     )
 
 
@@ -470,6 +474,12 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         required=True,
     )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=None,
+        help="Optional directory for evaluation results.",
+    )
 
     return parser.parse_args()
 
@@ -480,8 +490,17 @@ def main() -> None:
     experiment = Experiment.load(
         arguments.experiment_dir
     )
+    
+    if arguments.output_dir is None:
+        output_experiment = experiment
+    else:
+        arguments.output_dir.mkdir(parents=True, exist_ok=True)
+        output_experiment = Experiment.load(arguments.output_dir)
 
-    evaluate_experiment(experiment)
+    evaluate_experiment(
+        experiment,
+        output_experiment,
+    )
 
 
 if __name__ == "__main__":
