@@ -1,0 +1,11 @@
+[2026-12-08 14:32:28] Experiment created.
+[2026-12-08 14:32:34] USFM training started.
+[2026-12-08 14:32:46] Saved best checkpoint at epoch 1; validation macro F1=0.4482
+[2026-12-08 14:33:58] Saved best checkpoint at epoch 10; validation macro F1=0.6442
+[2026-12-08 14:34:23] Saved best checkpoint at epoch 13; validation macro F1=0.7365
+[2026-12-08 14:34:33] Saved best checkpoint at epoch 14; validation macro F1=0.7504
+[2026-12-08 14:35:37] Saved best checkpoint at epoch 22; validation macro F1=0.7963
+[2026-12-08 15:04:33] Saved best checkpoint at epoch 221; validation macro F1=0.8049
+[2026-12-08 15:16:52] USFM training completed. Best validation macro F1: 0.8049
+[2026-12-08 15:16:55] Generated loss, accuracy, and macro-F1 curves.
+[2026-12-08 15:16:55] Experiment completed in 2667.0 seconds.
