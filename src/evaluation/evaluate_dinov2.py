@@ -377,8 +377,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        required=True,
-        help="Directory for final test results.",
+        default=None,
+    help="Optional directory for evaluation results.",
     )
 
     return parser.parse_args()
